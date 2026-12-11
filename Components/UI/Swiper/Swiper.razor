@@ -1,16 +1,17 @@
 ﻿@inject IJSRuntime JSRuntime
+@implements IDisposable
 
-<div class="swiper-container">
-    <button class="nav-btn-prev">
+<div class="swiper-container" @ref="container">
+    <button class="nav-btn-prev d-none d-sm-block">
         <i class="bi bi-chevron-left"></i>
     </button>
     <div class="d-flex flex-grow-1 align-items-center overflow-x-auto swiper-content">
         @foreach (var actor in Actors)
         {
             <SwiperItem Actor="actor" ></SwiperItem>
-        }   
+        }
     </div>
-    <button class="nav-btn-next">
+    <button class="nav-btn-next d-none d-sm-block">
         <i class="bi bi-chevron-right"></i>
     </button>
 </div>
@@ -18,4 +19,28 @@
 @code {
     [Parameter, EditorRequired]
     public List<Cast> Actors { get; set; } = [];
+
+    ElementReference? container;
+    CancellationTokenSource cts = new CancellationTokenSource();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await using var jsModule = await JSRuntime.InvokeAsync<IJSObjectReference>(
+                "import", "/Components/UI/Swiper/Swiper.razor.js"
+            );
+            await jsModule.InvokeVoidAsync(identifier: "init", args: [container], cancellationToken: cts.Token); 
+        }
+
+    }
+
+    public void Dispose()
+    {
+        if (cts != null)
+        {
+            cts.Cancel();
+            cts.Dispose();
+        }
+    }
 }

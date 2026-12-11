@@ -14,7 +14,7 @@ namespace CodeChallenge.NowPlaying.Services
             try
             {
                 var json = System.Text.Json.JsonSerializer.Serialize(movies);
-                await _jSRuntime.InvokeVoidAsync(identifier: "localStorage.setItem", cancellationToken: cancellationToken, args: [_localStorageKeyFavorites, json]);
+                await _jSRuntime.InvokeVoidAsync(identifier: "localStorage.setItem", args: [_localStorageKeyFavorites, json], cancellationToken: cancellationToken);
             }
             catch (Exception ex)
             {
@@ -28,7 +28,7 @@ namespace CodeChallenge.NowPlaying.Services
 
             try
             {
-                var result = await _jSRuntime.InvokeAsync<string>(identifier: "localStorage.getItem", cancellationToken: cancellationToken, args: [_localStorageKeyFavorites] );
+                var result = await _jSRuntime.InvokeAsync<string>(identifier: "localStorage.getItem", args: [_localStorageKeyFavorites], cancellationToken: cancellationToken );
 
                 if (!string.IsNullOrEmpty(result))
                 {

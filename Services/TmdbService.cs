@@ -11,7 +11,7 @@ namespace CodeChallenge.NowPlaying.Services
     public class TmdbService : ITmdbService
     {
         private readonly HttpClient _httpClient;
-        private readonly JsonSerializerOptions jsonOptions = new()
+        private readonly JsonSerializerOptions _jsonOptions = new()
         {
             PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
         };
@@ -28,7 +28,7 @@ namespace CodeChallenge.NowPlaying.Services
         {
             string url = "https://api.themoviedb.org/3/movie/now_playing?region=BE&language=nl-BE";
 
-            var response = await _httpClient.GetFromJsonAsync<NowPlayingResponseModel>(requestUri: $"{url}&page={pageNumber}", options: jsonOptions, cancellationToken: cancellationToken) ?? throw new HttpIOException(HttpRequestError.InvalidResponse, "Failed to fetch now playing movies.");
+            var response = await _httpClient.GetFromJsonAsync<NowPlayingResponseModel>(requestUri: $"{url}&page={pageNumber}", options: _jsonOptions, cancellationToken: cancellationToken) ?? throw new HttpIOException(HttpRequestError.InvalidResponse, "Failed to fetch now playing movies.");
 
             PopulatePosterPaths(response.Results);
 
@@ -39,7 +39,7 @@ namespace CodeChallenge.NowPlaying.Services
         {
             string url = "https://api.themoviedb.org/3/movie/popular?region=BE&language=nl-BE";
 
-            var response = await _httpClient.GetFromJsonAsync<NowPlayingResponseModel>(requestUri: $"{url}&page={pageNumber}", options: jsonOptions, cancellationToken: cancellationToken) ?? throw new HttpIOException(HttpRequestError.InvalidResponse, "Failed to fetch popular movies.");
+            var response = await _httpClient.GetFromJsonAsync<NowPlayingResponseModel>(requestUri: $"{url}&page={pageNumber}", options: _jsonOptions, cancellationToken: cancellationToken) ?? throw new HttpIOException(HttpRequestError.InvalidResponse, "Failed to fetch popular movies.");
 
             PopulatePosterPaths(response.Results);
 
@@ -82,7 +82,7 @@ namespace CodeChallenge.NowPlaying.Services
         {
             string url = "https://api.themoviedb.org/3/search/movie?region=BE&language=nl-BE";
 
-            var response = await _httpClient.GetFromJsonAsync<NowPlayingResponseModel>(requestUri: $"{url}&query={queryString}", options: jsonOptions, cancellationToken: cancellationToken) ?? throw new HttpIOException(HttpRequestError.InvalidResponse, "Failed to fetch search results.");
+            var response = await _httpClient.GetFromJsonAsync<NowPlayingResponseModel>(requestUri: $"{url}&query={queryString}", options: _jsonOptions, cancellationToken: cancellationToken) ?? throw new HttpIOException(HttpRequestError.InvalidResponse, "Failed to fetch search results.");
 
             PopulatePosterPaths(response.Results);
 
@@ -94,7 +94,7 @@ namespace CodeChallenge.NowPlaying.Services
         {
             string url = $"https://api.themoviedb.org/3/movie/{movieId}";
 
-            var response = await _httpClient.GetFromJsonAsync<MovieDetailsResponse>(requestUri: url, options: jsonOptions, cancellationToken: cancellationToken) ?? throw new HttpIOException(HttpRequestError.InvalidResponse, "Failed to fetch movie details");
+            var response = await _httpClient.GetFromJsonAsync<MovieDetailsResponse>(requestUri: url, options: _jsonOptions, cancellationToken: cancellationToken) ?? throw new HttpIOException(HttpRequestError.InvalidResponse, "Failed to fetch movie details");
 
             PopulatePosterPaths(response);
             PopulateBackdropPaths(response);
@@ -106,7 +106,7 @@ namespace CodeChallenge.NowPlaying.Services
         {
             var url = $"https://api.themoviedb.org/3/movie/{movieId}/videos?language=en-US";
 
-            var response = await _httpClient.GetFromJsonAsync<MovieVideoResponse>(requestUri: url, options: jsonOptions, cancellationToken: cancellationToken) ?? throw new HttpIOException(HttpRequestError.InvalidResponse, "Failed to fetch movie trailers");
+            var response = await _httpClient.GetFromJsonAsync<MovieVideoResponse>(requestUri: url, options: _jsonOptions, cancellationToken: cancellationToken) ?? throw new HttpIOException(HttpRequestError.InvalidResponse, "Failed to fetch movie trailers");
 
             var result = response?.Results.FirstOrDefault(d => d.Type.Contains("Trailer", StringComparison.OrdinalIgnoreCase) && d.Site.Contains("YouTube", StringComparison.OrdinalIgnoreCase));
 

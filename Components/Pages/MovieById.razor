@@ -81,7 +81,7 @@
             <div class="card">
                 <div class="card-body">
                     <h3 class="card-title">Top Billed Cast</h3>
-                    <Swiper />
+                    <Swiper Actors="actors" />
                 </div>
             </div>
         </div>
@@ -117,6 +117,8 @@
     private MovieDetailsResponse? movie;
     private VideoResult? movieTrailer;
     private CancellationTokenSource cts = new CancellationTokenSource();
+    private List<Cast> actors = [];
+
     bool isLoading;
 
     protected override async Task OnParametersSetAsync()
@@ -125,6 +127,9 @@
             isLoading = true;
             movie = await tmdbService.GetMovieDetailsByIdAsync(MovieId, cts.Token);
             movieTrailer = await tmdbService.GetMovieTrailerAsync(MovieId, cts.Token);
+            var credits = await tmdbService.GetMovieCreditsAsync(MovieId, cts.Token);
+            actors = credits.Cast;
+
         }catch(Exception ex)
         {
             Console.WriteLine(ex.Message);

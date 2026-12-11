@@ -1,7 +1,7 @@
 ﻿namespace CodeChallenge.NowPlaying.Models
 {
 
-    public class CreditsResponse
+    public class CreditsResponseModel
     {
         public int Id { get; set; }
         public List<Cast> Cast { get; set; } = new List<Cast>();
